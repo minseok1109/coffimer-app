@@ -1,6 +1,10 @@
 import type { FilterState } from '@/constants/filterConstants';
 import { supabase } from '@/lib/supabaseClient';
-import type { Recipe, RecipeFilterOptions, RecipeWithSteps } from '../types/recipe';
+import type {
+  Recipe,
+  RecipeFilterOptions,
+  RecipeWithSteps,
+} from '../types/recipe';
 
 export class RecipeService {
   /**
@@ -99,7 +103,7 @@ export class RecipeService {
       throw new Error(`Failed to search recipes: ${error.message}`);
     }
 
-    return (recipes ?? []) as unknown as (Recipe[] | RecipeWithSteps[]);
+    return (recipes ?? []) as unknown as Recipe[] | RecipeWithSteps[];
   }
 
   /**
@@ -124,7 +128,9 @@ export class RecipeService {
    * 필터 옵션(드리퍼/필터/추출타입)을 단일 RPC로 조회합니다
    */
   static async getFilterOptions(): Promise<RecipeFilterOptions> {
-    const { data, error } = await supabase.rpc('get_recipe_filter_options' as never);
+    const { data, error } = await supabase.rpc(
+      'get_recipe_filter_options' as never
+    );
 
     if (error) {
       throw new Error(`Failed to fetch filter options: ${error.message}`);
@@ -177,6 +183,10 @@ export class RecipeService {
             dripperConditions.push('dripper.ilike.*hario*');
             break;
           case 'other':
+            dripperConditions.push('dripper.is.null');
+            dripperConditions.push(
+              'and(dripper.not.ilike.*v60*,dripper.not.ilike.*오리가미*,dripper.not.ilike.*origami*,dripper.not.ilike.*솔로*,dripper.not.ilike.*하리오*,dripper.not.ilike.*hario*)'
+            );
             break;
           default:
             dripperConditions.push(`dripper.ilike.*${filterValue}*`);
@@ -235,7 +245,6 @@ export class RecipeService {
       throw new Error(`Failed to fetch filtered recipes: ${error.message}`);
     }
 
-    return (recipes ?? []) as unknown as (Recipe[] | RecipeWithSteps[]);
+    return (recipes ?? []) as unknown as Recipe[] | RecipeWithSteps[];
   }
-
 }

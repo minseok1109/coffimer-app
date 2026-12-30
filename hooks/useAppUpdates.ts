@@ -11,7 +11,6 @@ import {
   canDownloadUpdate,
   formatUpdateError,
   getUserSettings,
-  logUpdateEvent,
   retryWithBackoff,
   setLastCheckTime,
   shouldCheckForUpdates,
@@ -33,8 +32,8 @@ interface UseAppUpdatesReturn {
 
   // 액션
   checkForUpdate: () => Promise<void>;
-  downloadUpdate: () => Promise<void>;
-  applyUpdate: () => Promise<void>;
+  downloadUpdate: () => Promise<boolean>;
+  applyUpdate: (force?: boolean) => Promise<void>;
   dismissUpdate: () => void;
 
   // 유틸리티
@@ -76,11 +75,9 @@ export const useAppUpdates = (): UseAppUpdatesReturn => {
     if (downloadError) {
       setError(formatUpdateError(downloadError));
       setStatus('error');
-      logUpdateEvent('update_download_error', { error: downloadError.message });
     } else if (checkError) {
       setError(formatUpdateError(checkError));
       setStatus('error');
-      logUpdateEvent('update_check_error', { error: checkError.message });
     } else {
       setError(null);
     }
@@ -126,33 +123,33 @@ export const useAppUpdates = (): UseAppUpdatesReturn => {
   }, [lastCheckForUpdateTimeSinceRestart]);
 
   // 업데이트 다운로드 함수
-  const downloadUpdate = useCallback(async (): Promise<void> => {
+  const downloadUpdate = useCallback(async (): Promise<boolean> => {
     if (!(canUpdate && isUpdateAvailable)) {
       debugLog('Cannot download update');
-      return;
+      return false;
     }
+
+    let progressInterval: ReturnType<typeof setInterval> | undefined;
 
     try {
       debugLog('Downloading update...');
-      logUpdateEvent('update_download_started');
 
       const userSettings = await getUserSettings();
       const canDownload = await canDownloadUpdate(userSettings);
 
       if (!canDownload) {
         debugLog('Cannot download update due to network restrictions');
-        return;
+        return false;
       }
 
       setStatus('downloading');
       setError(null);
       setDownloadProgress(0);
 
-      // 다운로드 진행률 추적 (TODO: 실제 진행률 구현 필요)
-      const progressInterval = setInterval(() => {
+      // Advance the progress indicator while the update request is in flight.
+      progressInterval = setInterval(() => {
         setDownloadProgress((prev) => {
           if (prev >= 90) {
-            clearInterval(progressInterval);
             return prev;
           }
           return prev + 10;
@@ -163,27 +160,26 @@ export const useAppUpdates = (): UseAppUpdatesReturn => {
         return await Updates.fetchUpdateAsync();
       });
 
-      clearInterval(progressInterval);
       setDownloadProgress(100);
 
       if (result.isNew) {
         debugLog('Update downloaded successfully');
-        logUpdateEvent('update_downloaded', {
-          manifest: result.manifest,
-        });
         setStatus('pending');
       } else {
         debugLog('Update was already downloaded');
         setStatus('pending');
       }
+      return true;
     } catch (err) {
       const updateError = formatUpdateError(err as Error);
       setError(updateError);
       setStatus('error');
       debugLog('Download update failed', err);
-      logUpdateEvent('update_download_failed', {
-        error: (err as Error).message,
-      });
+      return false;
+    } finally {
+      if (progressInterval) {
+        clearInterval(progressInterval);
+      }
     }
   }, [canUpdate, isUpdateAvailable]);
 
@@ -196,7 +192,6 @@ export const useAppUpdates = (): UseAppUpdatesReturn => {
 
     try {
       debugLog('Checking for updates...');
-      logUpdateEvent('update_check_started');
 
       const userSettings = await getUserSettings();
       if (!userSettings.autoCheck) {
@@ -222,9 +217,6 @@ export const useAppUpdates = (): UseAppUpdatesReturn => {
 
       if (result.isAvailable) {
         debugLog('Update is available', result);
-        logUpdateEvent('update_available', {
-          manifest: result.manifest,
-        });
 
         setUpdateInfo({
           isAvailable: true,
@@ -246,7 +238,6 @@ export const useAppUpdates = (): UseAppUpdatesReturn => {
         }
       } else {
         debugLog('No update available');
-        logUpdateEvent('update_not_available');
         setStatus('idle');
       }
     } catch (err) {
@@ -254,37 +245,31 @@ export const useAppUpdates = (): UseAppUpdatesReturn => {
       setError(updateError);
       setStatus('error');
       debugLog('Check for update failed', err);
-      logUpdateEvent('update_check_failed', { error: (err as Error).message });
     }
   }, [canUpdate, currentlyRunning.runtimeVersion, downloadUpdate]);
 
   // 업데이트 적용 함수
-  const applyUpdate = useCallback(async (): Promise<void> => {
-    if (!(canUpdate && isPending)) {
+  const applyUpdate = useCallback(async (force = false): Promise<void> => {
+    if (!(canUpdate && (isPending || force))) {
       debugLog('Cannot apply update');
       return;
     }
 
     try {
       debugLog('Applying update...');
-      logUpdateEvent('update_apply_started');
 
       await Updates.reloadAsync();
-
-      logUpdateEvent('update_applied');
     } catch (err) {
       const updateError = formatUpdateError(err as Error);
       setError(updateError);
       setStatus('error');
       debugLog('Apply update failed', err);
-      logUpdateEvent('update_apply_failed', { error: (err as Error).message });
     }
   }, [canUpdate, isPending]);
 
   // 업데이트 무시 함수
   const dismissUpdate = useCallback((): void => {
     debugLog('Update dismissed');
-    logUpdateEvent('update_dismissed');
     setStatus('idle');
     setUpdateInfo(null);
     setError(null);

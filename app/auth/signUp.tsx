@@ -8,10 +8,7 @@ import {
   getReferralLabel,
 } from '@/constants/referralOptions';
 import { useAuthContext } from '@/contexts/AuthContext';
-import {
-  type SignUpFormData,
-  signUpSchema,
-} from '@/lib/validation/authSchema';
+import { type SignUpFormData, signUpSchema } from '@/lib/validation/authSchema';
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
@@ -111,6 +108,7 @@ export default function SignUpScreen() {
             {/* 헤더 */}
             <View style={styles.header}>
               <TouchableOpacity
+                accessibilityLabel="뒤로가기"
                 onPress={() => router.back()}
                 style={styles.backButton}
               >
@@ -149,10 +147,11 @@ export default function SignUpScreen() {
                     <Controller
                       control={control}
                       name="nickname"
-                      render={({ field: { onChange, value } }) => (
+                      render={({ field: { onBlur, onChange, value } }) => (
                         <TextInput
                           autoCapitalize="none"
                           maxLength={20}
+                          onBlur={onBlur}
                           onChangeText={onChange}
                           placeholder="닉네임"
                           placeholderTextColor="#999"
@@ -181,11 +180,12 @@ export default function SignUpScreen() {
                     <Controller
                       control={control}
                       name="email"
-                      render={({ field: { onChange, value } }) => (
+                      render={({ field: { onBlur, onChange, value } }) => (
                         <TextInput
                           autoCapitalize="none"
                           autoComplete="email"
                           keyboardType="email-address"
+                          onBlur={onBlur}
                           onChangeText={onChange}
                           placeholder="이메일"
                           placeholderTextColor="#999"
@@ -214,9 +214,10 @@ export default function SignUpScreen() {
                     <Controller
                       control={control}
                       name="password"
-                      render={({ field: { onChange, value } }) => (
+                      render={({ field: { onBlur, onChange, value } }) => (
                         <TextInput
                           autoCapitalize="none"
+                          onBlur={onBlur}
                           onChangeText={onChange}
                           placeholder="비밀번호"
                           placeholderTextColor="#999"
@@ -232,9 +233,7 @@ export default function SignUpScreen() {
                     >
                       <Ionicons
                         color="#666"
-                        name={
-                          showPassword ? 'eye-outline' : 'eye-off-outline'
-                        }
+                        name={showPassword ? 'eye-outline' : 'eye-off-outline'}
                         size={20}
                       />
                     </TouchableOpacity>
@@ -258,9 +257,10 @@ export default function SignUpScreen() {
                     <Controller
                       control={control}
                       name="confirmPassword"
-                      render={({ field: { onChange, value } }) => (
+                      render={({ field: { onBlur, onChange, value } }) => (
                         <TextInput
                           autoCapitalize="none"
+                          onBlur={onBlur}
                           onChangeText={onChange}
                           placeholder="비밀번호 확인"
                           placeholderTextColor="#999"
@@ -322,7 +322,10 @@ export default function SignUpScreen() {
                 <Controller
                   control={control}
                   name="termsAgreed"
-                  render={({ field: { onChange, value }, fieldState: { error } }) => (
+                  render={({
+                    field: { onChange, value },
+                    fieldState: { error },
+                  }) => (
                     <View style={styles.termsCheckboxContainer}>
                       <View style={styles.checkboxRow}>
                         <Pressable
@@ -334,7 +337,9 @@ export default function SignUpScreen() {
                           style={styles.checkboxTouchArea}
                         >
                           <Ionicons
-                            color={value ? '#8B4513' : error ? '#dc3545' : '#999'}
+                            color={
+                              value ? '#8B4513' : error ? '#dc3545' : '#999'
+                            }
                             name={value ? 'checkbox' : 'square-outline'}
                             size={22}
                           />
@@ -342,17 +347,23 @@ export default function SignUpScreen() {
                         <Text style={styles.termsCheckboxText}>
                           <Text
                             accessibilityRole="link"
-                            onPress={() => WebBrowser.openBrowserAsync('https://coffimer.com/terms')}
+                            onPress={() =>
+                              WebBrowser.openBrowserAsync(
+                                'https://coffimer.com/terms'
+                              )
+                            }
                             style={styles.termsLinkText}
                           >
                             이용약관
                           </Text>
-                          <Text onPress={() => onChange(!value)}>
-                            {' 및 '}
-                          </Text>
+                          <Text onPress={() => onChange(!value)}>{' 및 '}</Text>
                           <Text
                             accessibilityRole="link"
-                            onPress={() => WebBrowser.openBrowserAsync('https://coffimer.com/privacy')}
+                            onPress={() =>
+                              WebBrowser.openBrowserAsync(
+                                'https://coffimer.com/privacy'
+                              )
+                            }
                             style={styles.termsLinkText}
                           >
                             개인정보 수집·이용
@@ -407,7 +418,6 @@ export default function SignUpScreen() {
                 </View>
               </View>
             </View>
-
           </ScrollView>
         </KeyboardAvoidingView>
 

@@ -1,8 +1,9 @@
-import type { NextStepInfo, StepInfo } from "@/types/timer";
-import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
-import { formatTime } from "../../lib/timer/formatters";
-import type { WaterInfo } from "../../lib/timer/types";
+import type { NextStepInfo, StepInfo } from '@/types/timer';
+import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
+import { formatTime } from '../../lib/timer/formatters';
+import type { WaterInfo } from '../../lib/timer/types';
+import { parseWaterAmount } from '../../lib/timer/water';
 
 interface StepCardProps {
   currentStepInfo: StepInfo;
@@ -15,13 +16,10 @@ export function StepCard({
   nextStepInfo,
   waterInfo,
 }: StepCardProps) {
-  const { totalNeeded, remaining } = waterInfo;
-  const currentStepWater =
-    Number.parseInt(
-      (currentStepInfo.step.water ?? 0).toString().replace("ml", "") || "0"
-    ) || 0;
-  const usedWater = totalNeeded - remaining;
-  const progressPercentage = (usedWater / totalNeeded) * 100;
+  const { totalNeeded, totalUsed, remaining } = waterInfo;
+  const currentStepWater = parseWaterAmount(currentStepInfo.step.water);
+  const progressPercentage =
+    totalNeeded > 0 ? (totalUsed / totalNeeded) * 100 : 0;
 
   return (
     <View style={styles.container}>
@@ -45,7 +43,7 @@ export function StepCard({
             <View
               style={[
                 styles.waterStatIndicator,
-                { backgroundColor: "#E0E0E0" },
+                { backgroundColor: '#E0E0E0' },
               ]}
             />
             <Text style={styles.waterStatLabel}>남은 물</Text>
@@ -55,7 +53,7 @@ export function StepCard({
             <View
               style={[
                 styles.waterStatIndicator,
-                { backgroundColor: "#E0E0E0" },
+                { backgroundColor: '#E0E0E0' },
               ]}
             />
             <Text style={styles.waterStatLabel}>총 </Text>
@@ -88,7 +86,7 @@ export function StepCard({
               누적 물양
             </Text>
           </View>
-          <Text style={styles.totalWaterAmount}>{usedWater}ml</Text>
+          <Text style={styles.totalWaterAmount}>{totalUsed}ml</Text>
           {nextStepInfo && (
             <>
               <View style={styles.divider} />
@@ -111,11 +109,11 @@ export function StepCard({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "white",
+    backgroundColor: 'white',
     marginHorizontal: 20,
     borderRadius: 16,
     marginBottom: 20,
-    shadowColor: "#000",
+    shadowColor: '#000',
     shadowOffset: {
       width: 0,
       height: 2,
@@ -124,100 +122,100 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
     borderWidth: 1,
-    borderColor: "#f0f0f0",
+    borderColor: '#f0f0f0',
   },
 
   // Main Info Section
   mainInfoSection: {
-    flexDirection: "row",
+    flexDirection: 'row',
     padding: 16,
     paddingTop: 16,
     gap: 12,
   },
   currentStepCard: {
     flex: 1,
-    backgroundColor: "#FFF8F5",
+    backgroundColor: '#FFF8F5',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1.5,
-    borderColor: "#FF6B35",
-    alignItems: "center",
+    borderColor: '#FF6B35',
+    alignItems: 'center',
   },
   totalWaterCard: {
     flex: 1,
-    backgroundColor: "#FFF5ED",
+    backgroundColor: '#FFF5ED',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1.5,
-    borderColor: "#8B4513",
-    alignItems: "center",
+    borderColor: '#8B4513',
+    alignItems: 'center',
   },
   stepCardHeader: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     marginBottom: 6,
   },
   stepCardLabel: {
     fontSize: 10,
-    fontWeight: "600",
-    color: "#FF6B35",
-    textTransform: "uppercase",
+    fontWeight: '600',
+    color: '#FF6B35',
+    textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   totalWaterLabel: {
-    color: "#8B4513",
+    color: '#8B4513',
   },
   stepCardAmount: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#FF6B35",
+    fontWeight: 'bold',
+    color: '#FF6B35',
     marginBottom: 2,
   },
   totalWaterAmount: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#8B4513",
+    fontWeight: 'bold',
+    color: '#8B4513',
     marginBottom: 12,
   },
   stepCardTime: {
     fontSize: 12,
-    fontWeight: "600",
-    color: "#666",
+    fontWeight: '600',
+    color: '#666',
     marginBottom: 6,
   },
   stepCardDescription: {
     fontSize: 10,
-    color: "#666",
-    textAlign: "center",
+    color: '#666',
+    textAlign: 'center',
     lineHeight: 14,
   },
   divider: {
-    width: "80%",
+    width: '80%',
     height: 1,
-    backgroundColor: "#E8D5C4",
+    backgroundColor: '#E8D5C4',
     marginBottom: 8,
   },
   nextWaterAmount: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#8B4513",
+    fontWeight: '600',
+    color: '#8B4513',
     marginBottom: 3,
   },
   nextTimeText: {
     fontSize: 11,
-    color: "#666",
+    color: '#666',
     marginBottom: 2,
   },
   nextTitleText: {
     fontSize: 10,
-    color: "#666",
-    textAlign: "center",
+    color: '#666',
+    textAlign: 'center',
   },
 
   // Water Tracking Section
   waterTrackingSection: {
-    backgroundColor: "#F8F9FA",
+    backgroundColor: '#F8F9FA',
     padding: 16,
     paddingTop: 20,
   },
@@ -226,23 +224,23 @@ const styles = StyleSheet.create({
   },
   enhancedProgressBar: {
     height: 8,
-    backgroundColor: "#E9ECEF",
+    backgroundColor: '#E9ECEF',
     borderRadius: 4,
-    overflow: "hidden",
+    overflow: 'hidden',
     marginBottom: 6,
   },
   enhancedProgressFill: {
-    height: "100%",
-    backgroundColor: "#FF6B35",
+    height: '100%',
+    backgroundColor: '#FF6B35',
     borderRadius: 4,
   },
   waterStats: {
-    flexDirection: "row",
-    justifyContent: "space-evenly",
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
   },
   waterStatItem: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   waterStatIndicator: {
@@ -252,11 +250,11 @@ const styles = StyleSheet.create({
   },
   waterStatLabel: {
     fontSize: 14,
-    color: "#666",
+    color: '#666',
   },
   waterStatValue: {
     fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
+    fontWeight: '600',
+    color: '#333',
   },
 });

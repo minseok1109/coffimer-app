@@ -15,14 +15,12 @@ interface Step2Props {
   hasAttemptedNext?: boolean;
   onDripperPress?: () => void;
   onFilterPress?: () => void;
-  onGrinderPress?: () => void;
 }
 
 export const Step2: React.FC<Step2Props> = ({
   hasAttemptedNext = false,
   onDripperPress,
   onFilterPress,
-  onGrinderPress,
 }) => {
   const {
     control,
@@ -232,10 +230,7 @@ export const Step2: React.FC<Step2Props> = ({
       </View>
 
       {/* 분쇄도 입력 섹션 */}
-      <GrindSizeInput
-        hasAttemptedNext={hasAttemptedNext}
-        onGrinderPress={onGrinderPress}
-      />
+      <GrindSizeInput hasAttemptedNext={hasAttemptedNext} />
     </View>
   );
 };

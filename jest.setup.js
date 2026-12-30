@@ -29,15 +29,59 @@ jest.mock('expo-image', () => ({
   Image: 'ExpoImage',
 }));
 
+// Mock react-native-gesture-handler for native gesture components used by screens
+jest.mock('react-native-gesture-handler', () => ({
+  GestureHandlerRootView: ({ children }) => children,
+  PanGestureHandler: ({ children }) => children,
+  GestureDetector: ({ children }) => children,
+  Gesture: {
+    Pan: () => {
+      const gesture = {
+        enabled: () => gesture,
+        shouldCancelWhenOutside: () => gesture,
+        runOnJS: () => gesture,
+        onStart: () => gesture,
+        onChange: () => gesture,
+        onEnd: () => gesture,
+        onFinalize: () => gesture,
+        requireExternalGestureToFail: () => gesture,
+        simultaneousWithExternalGesture: () => gesture,
+        toGestureArray: () => [gesture],
+      };
+      return gesture;
+    },
+    Native: () => ({ toGestureArray: () => [] }),
+  },
+  State: { END: 5 },
+}));
+
+jest.mock('@gorhom/bottom-sheet', () => {
+  const React = require('react');
+  const { ScrollView, TextInput, View } = require('react-native');
+  const BottomSheet = ({ children, ...props }) =>
+    React.createElement(View, props, children);
+  const BottomSheetModalProvider = ({ children }) => children;
+
+  return {
+    __esModule: true,
+    default: BottomSheet,
+    BottomSheetModalProvider,
+    BottomSheetScrollView: ScrollView,
+    BottomSheetTextInput: TextInput,
+  };
+});
+
 // Mock expo-notifications
 jest.mock('expo-notifications', () => ({
   scheduleNotificationAsync: jest.fn(() =>
-    Promise.resolve('mock-notification-id'),
+    Promise.resolve('mock-notification-id')
   ),
   cancelScheduledNotificationAsync: jest.fn(() => Promise.resolve()),
   getAllScheduledNotificationsAsync: jest.fn(() => Promise.resolve([])),
   getPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'granted' })),
-  requestPermissionsAsync: jest.fn(() => Promise.resolve({ status: 'granted' })),
+  requestPermissionsAsync: jest.fn(() =>
+    Promise.resolve({ status: 'granted' })
+  ),
   setNotificationChannelAsync: jest.fn(() => Promise.resolve()),
   setNotificationHandler: jest.fn(),
   addNotificationResponseReceivedListener: jest.fn(() => ({

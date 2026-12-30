@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRecipe } from '@/hooks/useRecipes';
+import type { RecipeWithSteps } from '@/types/recipe';
 import {
   ErrorState,
   ProgressBars,
@@ -18,23 +19,6 @@ export default function RecipeTimer() {
   const router = useRouter();
   const { data: recipe } = useRecipe(id as string);
 
-  const {
-    currentTime,
-    isRunning,
-    currentStep,
-    toggleTimer,
-    resetTimer,
-    goToPreviousStep,
-    goToNextStep,
-  } = useRecipeTimer(recipe!);
-
-  const waterInfo = useWaterCalculation(recipe!, currentStep);
-  const { currentStepInfo, nextStepInfo } = useStepInfo(
-    recipe!,
-    currentStep,
-    currentTime
-  );
-
   if (!recipe) {
     return (
       <View style={styles.container}>
@@ -43,6 +27,29 @@ export default function RecipeTimer() {
       </View>
     );
   }
+
+  return <RecipeTimerContent recipe={recipe} />;
+}
+
+function RecipeTimerContent({ recipe }: { recipe: RecipeWithSteps }) {
+  const router = useRouter();
+
+  const {
+    currentTime,
+    isRunning,
+    currentStep,
+    toggleTimer,
+    resetTimer,
+    goToPreviousStep,
+    goToNextStep,
+  } = useRecipeTimer(recipe);
+
+  const waterInfo = useWaterCalculation(recipe, currentStep);
+  const { currentStepInfo, nextStepInfo } = useStepInfo(
+    recipe,
+    currentStep,
+    currentTime
+  );
 
   return (
     <View style={styles.container}>

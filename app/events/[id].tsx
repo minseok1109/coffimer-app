@@ -15,15 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEvent } from '@/hooks/useEvents';
 import { EVENT_COLORS, type EventCategory } from '@/types/event';
-
-function formatTime(time: string | null): string {
-  if (!time) return '';
-  const [hours, minutes] = time.split(':');
-  const hour = Number.parseInt(hours, 10);
-  const ampm = hour >= 12 ? 'PM' : 'AM';
-  const displayHour = hour % 12 || 12;
-  return `${String(displayHour).padStart(2, '0')}:${minutes} ${ampm}`;
-}
+import { formatEventTime } from '@/utils/eventTime';
 
 export default function EventDetailScreen() {
   const router = useRouter();
@@ -53,8 +45,11 @@ export default function EventDetailScreen() {
     );
   }
 
-  const categoryColor = EVENT_COLORS[event.category as EventCategory] || '#FF6B35';
-  const formattedDate = dayjs(event.event_date).locale('ko').format('YYYY년 M월 D일 (ddd)');
+  const categoryColor =
+    EVENT_COLORS[event.category as EventCategory] || '#FF6B35';
+  const formattedDate = dayjs(event.event_date)
+    .locale('ko')
+    .format('YYYY년 M월 D일 (ddd)');
 
   const handleRegistration = () => {
     if (event.registration_url) {
@@ -74,7 +69,10 @@ export default function EventDetailScreen() {
         <View style={styles.placeholder} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {event.image_url && (
           <Image
             contentFit="cover"
@@ -85,7 +83,9 @@ export default function EventDetailScreen() {
 
         <View style={styles.infoSection}>
           <View style={styles.categoryBadge}>
-            <View style={[styles.categoryDot, { backgroundColor: categoryColor }]} />
+            <View
+              style={[styles.categoryDot, { backgroundColor: categoryColor }]}
+            />
             <Text style={styles.categoryText}>
               {event.category === 'cupping' ? '커핑' : '팝업'}
             </Text>
@@ -102,7 +102,8 @@ export default function EventDetailScreen() {
           <View style={styles.detailRow}>
             <Ionicons color="#6B7280" name="time-outline" size={20} />
             <Text style={styles.detailText}>
-              {formatTime(event.start_time)} - {formatTime(event.end_time)}
+              {formatEventTime(event.start_time)} -{' '}
+              {formatEventTime(event.end_time)}
             </Text>
           </View>
 
@@ -117,7 +118,9 @@ export default function EventDetailScreen() {
             <View style={styles.detailRow}>
               <Ionicons color="#6B7280" name="pricetag-outline" size={20} />
               <Text style={styles.detailText}>
-                {event.price === 0 ? '무료' : `${event.price.toLocaleString()}원`}
+                {event.price === 0
+                  ? '무료'
+                  : `${event.price.toLocaleString()}원`}
               </Text>
             </View>
           )}
@@ -125,7 +128,9 @@ export default function EventDetailScreen() {
           {event.max_participants && (
             <View style={styles.detailRow}>
               <Ionicons color="#6B7280" name="people-outline" size={20} />
-              <Text style={styles.detailText}>최대 {event.max_participants}명</Text>
+              <Text style={styles.detailText}>
+                최대 {event.max_participants}명
+              </Text>
             </View>
           )}
         </View>

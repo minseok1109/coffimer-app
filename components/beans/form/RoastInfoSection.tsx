@@ -1,7 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
-import { Controller, useWatch } from 'react-hook-form';
-import { Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Controller } from 'react-hook-form';
+import {
+  Pressable,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import type { BeanType, RoastLevel } from '@/types/bean';
 import { ROAST_LEVEL_CONFIG } from '@/types/bean';
 import type { RoastDateSelectorRef } from '../RoastDateSelector';
@@ -28,9 +34,9 @@ export function RoastInfoSection({
   roastDateRef,
   openedDateRef,
 }: RoastInfoSectionProps) {
-  const roastDate = useWatch({ control, name: 'roast_date' });
-  const openedDate = useWatch({ control, name: 'opened_date' });
-  const setValueOptions = shouldDirty ? { shouldDirty: true } as const : undefined;
+  const setValueOptions = shouldDirty
+    ? ({ shouldDirty: true } as const)
+    : undefined;
 
   return (
     <View style={styles.section}>
@@ -48,7 +54,10 @@ export function RoastInfoSection({
                 style={styles.selector}
               >
                 <Text
-                  style={[styles.selectorText, !value && styles.selectorPlaceholder]}
+                  style={[
+                    styles.selectorText,
+                    !value && styles.selectorPlaceholder,
+                  ]}
                 >
                   {value ? dayjs(value).format('YYYY년 M월 D일') : '날짜 선택'}
                 </Text>
@@ -65,7 +74,10 @@ export function RoastInfoSection({
             style={styles.selector}
           >
             <Text
-              style={[styles.selectorText, !roastLevel && styles.selectorPlaceholder]}
+              style={[
+                styles.selectorText,
+                !roastLevel && styles.selectorPlaceholder,
+              ]}
             >
               {roastLevel ? ROAST_LEVEL_CONFIG[roastLevel].label : '선택'}
             </Text>
@@ -84,17 +96,27 @@ export function RoastInfoSection({
               <>
                 <TouchableOpacity
                   onPress={() => openedDateRef.current?.expand()}
-                  style={[styles.selector, errors.opened_date && styles.inputError]}
+                  style={[
+                    styles.selector,
+                    errors.opened_date && styles.inputError,
+                  ]}
                 >
                   <Text
-                    style={[styles.selectorText, !value && styles.selectorPlaceholder]}
+                    style={[
+                      styles.selectorText,
+                      !value && styles.selectorPlaceholder,
+                    ]}
                   >
-                    {value ? dayjs(value).format('YYYY년 M월 D일') : '날짜 선택'}
+                    {value
+                      ? dayjs(value).format('YYYY년 M월 D일')
+                      : '날짜 선택'}
                   </Text>
                   <Ionicons color="#8B4513" name="calendar-outline" size={20} />
                 </TouchableOpacity>
                 {errors.opened_date && (
-                  <Text style={styles.errorText}>{errors.opened_date.message}</Text>
+                  <Text style={styles.errorText}>
+                    {errors.opened_date.message}
+                  </Text>
                 )}
               </>
             )}
@@ -133,7 +155,10 @@ export function RoastInfoSection({
         <View style={styles.segmentedControl}>
           <Pressable
             onPress={() => setValue('bean_type', 'blend', setValueOptions)}
-            style={[styles.segment, beanType === 'blend' && styles.segmentActive]}
+            style={[
+              styles.segment,
+              beanType === 'blend' && styles.segmentActive,
+            ]}
           >
             <Text
               style={[
@@ -145,8 +170,13 @@ export function RoastInfoSection({
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => setValue('bean_type', 'single_origin', setValueOptions)}
-            style={[styles.segment, beanType === 'single_origin' && styles.segmentActive]}
+            onPress={() =>
+              setValue('bean_type', 'single_origin', setValueOptions)
+            }
+            style={[
+              styles.segment,
+              beanType === 'single_origin' && styles.segmentActive,
+            ]}
           >
             <Text
               style={[

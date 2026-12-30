@@ -40,7 +40,7 @@ export interface AnalyticsEvents {
   app_opened: { session_id: string };
   screen_view: { screen_name: string };
   user_login: { method: string };
-  user_logout: {};
+  user_logout: Record<string, never>;
 
   // Engagement Events
   notification_received: { type: string; recipe_id?: string };

@@ -67,10 +67,7 @@ export const ReferralSourceBottomSheet = forwardRef<
     }
   }, [inputValue, onSelect]);
 
-  const handleSheetChanges = useCallback((_index: number) => {}, []);
-
-  const isSelected = (option: ReferralOption) =>
-    selectedValue === option.value;
+  const isSelected = (option: ReferralOption) => selectedValue === option.value;
 
   return (
     <BottomSheet
@@ -80,7 +77,6 @@ export const ReferralSourceBottomSheet = forwardRef<
       index={-1}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      onChange={handleSheetChanges}
       ref={bottomSheetRef}
       snapPoints={snapPoints}
     >

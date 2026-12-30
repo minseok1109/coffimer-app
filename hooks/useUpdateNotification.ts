@@ -7,11 +7,7 @@ import {
   type UpdateMetadata,
   type UpdatePriority,
 } from '../utils/updateConfig';
-import {
-  getUpdateMessage,
-  getUserSettings,
-  logUpdateEvent,
-} from '../utils/updateHelpers';
+import { getUpdateMessage, getUserSettings } from '../utils/updateHelpers';
 import { useAppUpdates } from './useAppUpdates';
 
 // 알림 타입
@@ -200,13 +196,6 @@ export const useUpdateNotification = (): UseUpdateNotificationReturn => {
       const newCount = notificationCount + 1;
       setNotificationCount(newCount);
       AsyncStorage.setItem(NOTIFICATION_COUNT_KEY, newCount.toString());
-
-      logUpdateEvent('notification_shown', {
-        type,
-        priority,
-        isForced,
-        count: newCount,
-      });
     },
     [shouldShowNotification, notificationCount]
   );
@@ -232,11 +221,6 @@ export const useUpdateNotification = (): UseUpdateNotificationReturn => {
 
   // 지금 업데이트 액션
   const onUpdateNow = useCallback(async () => {
-    logUpdateEvent('update_now_clicked', {
-      notificationType: notification.type,
-      priority: notification.priority,
-    });
-
     hideNotification();
 
     if (isPending) {
@@ -244,11 +228,12 @@ export const useUpdateNotification = (): UseUpdateNotificationReturn => {
       await applyUpdate();
     } else if (isUpdateAvailable) {
       // 업데이트 다운로드 후 적용
-      await downloadUpdate();
-      // downloadUpdate 완료 후 자동으로 applyUpdate가 호출됨
+      const downloaded = await downloadUpdate();
+      if (downloaded) {
+        await applyUpdate(true);
+      }
     }
   }, [
-    notification,
     isPending,
     isUpdateAvailable,
     downloadUpdate,
@@ -258,11 +243,6 @@ export const useUpdateNotification = (): UseUpdateNotificationReturn => {
 
   // 나중에 업데이트 액션
   const onUpdateLater = useCallback(() => {
-    logUpdateEvent('update_later_clicked', {
-      notificationType: notification.type,
-      priority: notification.priority,
-    });
-
     hideNotification();
 
     // 백그라운드에서 다운로드 시작 (사용자가 원할 때 바로 적용 가능)
@@ -273,24 +253,13 @@ export const useUpdateNotification = (): UseUpdateNotificationReturn => {
         }
       });
     }
-  }, [
-    notification,
-    isUpdateAvailable,
-    isPending,
-    downloadUpdate,
-    hideNotification,
-  ]);
+  }, [isUpdateAvailable, isPending, downloadUpdate, hideNotification]);
 
   // 알림 무시 액션
   const onDismiss = useCallback(() => {
     if (!notification.dismissible) {
       return;
     }
-
-    logUpdateEvent('update_dismissed', {
-      notificationType: notification.type,
-      priority: notification.priority,
-    });
 
     hideNotification();
 

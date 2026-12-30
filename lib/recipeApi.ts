@@ -1,6 +1,49 @@
-import type { CreateRecipeInput, CreateRecipeRequest, Recipe, RecipeStep, RecipeStepInsert } from '@/types/recipe';
+import type {
+  CreateRecipeInput,
+  CreateRecipeRequest,
+  Recipe,
+  RecipeStep,
+  RecipeStepInsert,
+} from '@/types/recipe';
 import type { RecipeFormData } from '@/types/recipe-form';
 import type { RecipeEditFormData } from '@/lib/validation/recipeSchema';
+
+interface NormalizedRecipeStep {
+  step_index: number;
+  time: number;
+  title: string;
+  description: string | null;
+  water: number;
+  total_water: number | null;
+  duration: number;
+}
+
+function buildCumulativeSteps(
+  steps: {
+    time: number;
+    water: number;
+    title?: string | null;
+    description?: string | null;
+  }[]
+): NormalizedRecipeStep[] {
+  let cumulativeTime = 0;
+  let cumulativeWater = 0;
+
+  return steps.map((step, index) => {
+    cumulativeTime += step.time;
+    cumulativeWater += step.water;
+
+    return {
+      step_index: index,
+      time: cumulativeTime,
+      title: step.title || `Step ${index + 1}`,
+      description: step.description || null,
+      water: step.water || 0,
+      total_water: cumulativeWater || null,
+      duration: step.time,
+    };
+  });
+}
 
 /**
  * 폼 데이터를 데이터베이스 형식으로 변환 (생성용)
@@ -58,27 +101,12 @@ export function transformFormDataToRecipe(
     deleted_at: null,
   };
 
-  // 스텝 데이터 변환 - 누적 시간으로 변환
-  let cumulativeTime = 0;
-  let cumulativeWater = 0;
-  const steps: Omit<RecipeStep, 'id' | 'recipe_id'>[] = formData.steps.map(
-    (step, index) => {
-      const stepTime = Number.parseInt(step.time);
-      const stepWater = Number.parseInt(step.waterAmount);
-
-      cumulativeTime += stepTime; // 누적 시간 계산
-      cumulativeWater += stepWater;
-
-      return {
-        step_index: index,
-        time: cumulativeTime, // 누적 시간으로 저장
-        title: step.title || `Step ${index + 1}`,
-        description: step.description || null,
-        water: stepWater || 0,
-        total_water: cumulativeWater || null,
-        duration: stepTime, // 개별 소요 시간
-      };
-    }
+  const steps: Omit<RecipeStep, 'id' | 'recipe_id'>[] = buildCumulativeSteps(
+    formData.steps.map((step) => ({
+      ...step,
+      time: Number.parseInt(step.time),
+      water: Number.parseInt(step.waterAmount),
+    }))
   );
 
   return { recipe, steps };
@@ -93,27 +121,12 @@ export function transformEditFormDataToRecipe(
   // 레시피 데이터는 그대로 사용
   const recipe = formData.recipe;
 
-  // 스텝 데이터 변환 - 누적 시간으로 변환
-  let cumulativeTime = 0;
-  let cumulativeWater = 0;
-  const steps: Omit<RecipeStepInsert, 'recipe_id'>[] = formData.steps.map(
-    (step, index) => {
-      const stepTime = step.time || 0;
-      const stepWater = step.water || 0;
-
-      cumulativeTime += stepTime;
-      cumulativeWater += stepWater;
-
-      return {
-        step_index: index,
-        time: cumulativeTime,
-        title: step.title || `Step ${index + 1}`,
-        description: step.description || null,
-        water: stepWater,
-        total_water: cumulativeWater || null,
-        duration: stepTime,
-      };
-    }
+  const steps: Omit<RecipeStepInsert, 'recipe_id'>[] = buildCumulativeSteps(
+    formData.steps.map((step) => ({
+      ...step,
+      time: step.time || 0,
+      water: step.water || 0,
+    }))
   );
 
   return { recipe, steps };

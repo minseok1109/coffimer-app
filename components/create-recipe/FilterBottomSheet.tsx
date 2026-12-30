@@ -63,10 +63,6 @@ export const FilterBottomSheet = forwardRef<
     }
   }, [inputValue, onSelect]);
 
-  const handleSheetChanges = useCallback((_index: number) => {
-    // Bottom sheet 상태 변경 시 필요한 로직
-  }, []);
-
   return (
     <BottomSheet
       backgroundStyle={styles.bottomSheetBackground}
@@ -75,7 +71,6 @@ export const FilterBottomSheet = forwardRef<
       index={-1}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      onChange={handleSheetChanges}
       ref={bottomSheetRef}
       snapPoints={snapPoints}
     >

@@ -6,7 +6,6 @@ import {
   Linking,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -19,7 +18,6 @@ interface ProfileSetting {
   id: string;
   title: string;
   icon: keyof typeof Ionicons.glyphMap;
-  hasToggle?: boolean;
   hasArrow?: boolean;
 }
 
@@ -45,11 +43,7 @@ export default function ProfileScreen() {
     }
   };
 
-  const renderSettingItem = (
-    item: ProfileSetting,
-    onToggle?: (value: boolean) => void,
-    toggleValue?: boolean
-  ) => (
+  const renderSettingItem = (item: ProfileSetting) => (
     <TouchableOpacity
       key={item.id}
       onPress={() => handleSettingPress(item)}
@@ -60,14 +54,6 @@ export default function ProfileScreen() {
         <Text style={styles.settingTitle}>{item.title}</Text>
       </View>
       <View style={styles.settingRight}>
-        {item.hasToggle && onToggle && (
-          <Switch
-            onValueChange={onToggle}
-            thumbColor={toggleValue ? '#fff' : '#fff'}
-            trackColor={{ false: '#E0E0E0', true: '#8B4513' }}
-            value={toggleValue}
-          />
-        )}
         {item.hasArrow && (
           <Ionicons color="#ccc" name="chevron-forward" size={20} />
         )}
@@ -82,69 +68,14 @@ export default function ProfileScreen() {
       <ScrollView contentContainerStyle={styles.scrollView}>
         {/* Profile Header */}
         <View style={styles.profileHeader}>
-          <View style={styles.avatarContainer}>
-            {/* <Image
-              source={{
-                uri: "https://via.placeholder.com/100x100/8B4513/FFFFFF?text=☕",
-              }}
-              style={styles.avatar}
-            /> */}
-            {/* <TouchableOpacity style={styles.editAvatarButton}>
-              <Ionicons name="camera" size={16} color="white" />
-            </TouchableOpacity> */}
-          </View>
+          <View style={styles.avatarContainer}></View>
           {userProfile && (
             <>
               <Text style={styles.userName}>{userProfile.display_name}</Text>
               <Text style={styles.userEmail}>{userProfile.email}</Text>
             </>
           )}
-          {/* <TouchableOpacity style={styles.editProfileButton}>
-            <Text style={styles.editProfileText}>프로필 편집</Text>
-          </TouchableOpacity> */}
         </View>
-
-        {/* Statistics */}
-        {/* <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>12</Text>
-            <Text style={styles.statLabel}>저장된 레시피</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>45</Text>
-            <Text style={styles.statLabel}>만든 커피</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>7</Text>
-            <Text style={styles.statLabel}>즐겨찾기</Text>
-          </View>
-        </View> */}
-
-        {/* Profile Settings */}
-        {/* <View style={styles.section}>
-          <Text style={styles.sectionTitle}>내 정보</Text>
-          <View style={styles.settingsContainer}>
-            {profileSettings.map((item) => renderSettingItem(item))}
-          </View>
-        </View> */}
-
-        {/* App Settings */}
-        {/* <View style={styles.section}>
-          <Text style={styles.sectionTitle}>앱 설정</Text>
-          <View style={styles.settingsContainer}>
-            {appSettings.map((item) => {
-              if (item.id === "notifications") {
-                return renderSettingItem(item, setNotifications, notifications);
-              }
-              if (item.id === "darkmode") {
-                return renderSettingItem(item, setDarkMode, darkMode);
-              }
-              return renderSettingItem(item);
-            })}
-          </View>
-        </View> */}
 
         {/* Support Settings */}
         <View style={styles.section}>
@@ -158,11 +89,7 @@ export default function ProfileScreen() {
         <TouchableOpacity
           onPress={async () => {
             try {
-              // Option 1: Use the standard signOut (already includes supabase.auth.token cleanup)
               await signOut();
-
-              // Option 2: Use the new clearSupabaseStorage utility for explicit clarity
-              // await clearSupabaseStorage();
 
               router.replace('/auth/login');
             } catch (error) {
@@ -197,24 +124,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginBottom: 16,
   },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-  },
-  editAvatarButton: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    backgroundColor: '#8B4513',
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: 'white',
-  },
   userName: {
     fontSize: 22,
     fontWeight: 'bold',
@@ -225,53 +134,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     marginBottom: 16,
-  },
-  editProfileButton: {
-    backgroundColor: '#8B4513',
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  editProfileText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    backgroundColor: 'white',
-    marginHorizontal: 20,
-    borderRadius: 12,
-    paddingVertical: 20,
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  statItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  statNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#8B4513',
-    marginBottom: 4,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#666',
-  },
-  statDivider: {
-    width: 1,
-    backgroundColor: '#E0E0E0',
-    height: '60%',
-    alignSelf: 'center',
   },
   section: {
     marginBottom: 20,

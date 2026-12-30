@@ -1,21 +1,11 @@
-import type { Event } from "@/types/event";
-import { Ionicons } from "@expo/vector-icons";
-import { type Href, useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { Event } from '@/types/event';
+import { Ionicons } from '@expo/vector-icons';
+import { type Href, useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { formatEventTime } from '@/utils/eventTime';
 
 interface EventCardProps {
   event: Event;
-}
-
-function formatTime(time: string | null): string {
-  if (!time) {
-    return "";
-  }
-  const [hours, minutes] = time.split(":");
-  const hour = Number.parseInt(hours, 10);
-  const ampm = hour >= 12 ? "PM" : "AM";
-  const displayHour = hour % 12 || 12;
-  return `${String(displayHour).padStart(2, "0")}:${minutes} ${ampm}`;
 }
 
 export function EventCard({ event }: EventCardProps) {
@@ -39,7 +29,8 @@ export function EventCard({ event }: EventCardProps) {
           {displayTitle}
         </Text>
         <Text style={styles.time}>
-          {formatTime(event.start_time)} - {formatTime(event.end_time)}
+          {formatEventTime(event.start_time)} -{' '}
+          {formatEventTime(event.end_time)}
         </Text>
         <Ionicons color="#9CA3AF" name="chevron-forward" size={20} />
       </View>
@@ -49,9 +40,9 @@ export function EventCard({ event }: EventCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
     paddingVertical: 16,
     paddingHorizontal: 16,
     marginBottom: 8,
@@ -61,17 +52,17 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   title: {
     fontSize: 16,
-    fontWeight: "700",
-    color: "#111827",
+    fontWeight: '700',
+    color: '#111827',
     marginBottom: 4,
   },
   time: {
     fontSize: 14,
-    color: "#6B7280",
-    fontWeight: "400",
+    color: '#6B7280',
+    fontWeight: '400',
   },
 });

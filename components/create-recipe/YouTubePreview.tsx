@@ -48,7 +48,7 @@ export const YouTubePreview: React.FC<YouTubePreviewProps> = ({ url }) => {
         } else {
           setError(true);
         }
-      } catch (err) {
+      } catch {
         setError(true);
       } finally {
         setLoading(false);

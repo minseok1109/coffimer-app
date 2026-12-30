@@ -1,7 +1,8 @@
 import { supabase } from '@/lib/supabaseClient';
 import type { Roastery } from '@/types/roastery';
 
-const ROASTERY_LIST_COLUMNS = 'id, name, description, featured_image, created_at' as const;
+const ROASTERY_LIST_COLUMNS =
+  'id, name, description, featured_image, created_at' as const;
 
 export const RoasteryAPI = {
   async getRoasteries(): Promise<Roastery[]> {
@@ -43,7 +44,10 @@ export const RoasteryAPI = {
       .single();
 
     if (error) {
-      return null;
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      throw new Error(error.message);
     }
 
     return data as unknown as Roastery;
