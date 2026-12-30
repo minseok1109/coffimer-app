@@ -180,7 +180,7 @@ export function useAuth() {
     });
 
     return () => subscription.unsubscribe();
-  }, [identifyUserInPostHog]);
+  }, [identifyUserInPostHog, posthog]);
 
   const signInWithEmail = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({

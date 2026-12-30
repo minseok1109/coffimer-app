@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { RecipeWithSteps } from '@/types/recipe';
 import { INITIAL_STEP, INITIAL_TIME, TIMER_INTERVAL_MS } from '../constants';
@@ -21,6 +21,7 @@ export const useRecipeTimer = (
   const [currentTime, setCurrentTime] = useState(INITIAL_TIME);
   const [isRunning, setIsRunning] = useState(false);
   const [currentStep, setCurrentStep] = useState(INITIAL_STEP);
+  const currentStepRef = useRef(INITIAL_STEP);
   const { sendNotification, initializeAudio } = useNotification();
   const {
     trackRecipeStart,
@@ -34,6 +35,7 @@ export const useRecipeTimer = (
   useEffect(() => {
     setCurrentTime(INITIAL_TIME);
     setCurrentStep(INITIAL_STEP);
+    currentStepRef.current = INITIAL_STEP;
     setIsRunning(false);
     setHasStartedRecipe(false);
   }, [recipe.id]);
@@ -63,12 +65,12 @@ export const useRecipeTimer = (
         }
 
         // 단계가 변경될 때 알림 발송 및 analytics 추적
-        if (newCurrentStep !== currentStep && recipe.recipe_steps) {
+        if (newCurrentStep !== currentStepRef.current && recipe.recipe_steps) {
           const completedStepIndex =
             newCurrentStep > 0 ? newCurrentStep - 1 : 0;
           const completedStep = recipe.recipe_steps[completedStepIndex];
 
-          if (completedStep && newCurrentStep > currentStep) {
+          if (completedStep && newCurrentStep > currentStepRef.current) {
             sendNotification(
               `${completedStep.title} 완료`,
               `다음 단계를 진행하세요: ${completedStep.description}`
@@ -79,6 +81,7 @@ export const useRecipeTimer = (
             trackStepComplete(recipe.id, completedStepIndex, stepDuration);
           }
 
+          currentStepRef.current = newCurrentStep;
           setCurrentStep(newCurrentStep);
         }
 
@@ -87,7 +90,13 @@ export const useRecipeTimer = (
     }, TIMER_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [isRunning, currentTime, recipe, currentStep, sendNotification]);
+  }, [
+    isRunning,
+    recipe.id,
+    recipe.recipe_steps,
+    sendNotification,
+    trackStepComplete,
+  ]);
 
   const toggleTimer = useCallback(() => {
     // 타이머 시작 시 오디오 초기화
@@ -123,6 +132,7 @@ export const useRecipeTimer = (
     setCurrentTime(INITIAL_TIME);
     setIsRunning(false);
     setCurrentStep(INITIAL_STEP);
+    currentStepRef.current = INITIAL_STEP;
   }, []);
 
   const goToPreviousStep = useCallback(() => {
@@ -131,6 +141,7 @@ export const useRecipeTimer = (
       const previousStepTime =
         previousStep === 0 ? 0 : recipe.recipe_steps[previousStep - 1].time;
       setCurrentStep(previousStep);
+      currentStepRef.current = previousStep;
       setCurrentTime(previousStepTime);
     }
   }, [currentStep, recipe.recipe_steps]);
@@ -140,6 +151,7 @@ export const useRecipeTimer = (
       const nextStep = currentStep + 1;
       const nextStepTime = recipe.recipe_steps[nextStep - 1].time;
       setCurrentStep(nextStep);
+      currentStepRef.current = nextStep;
       setCurrentTime(nextStepTime);
     }
   }, [currentStep, recipe.recipe_steps]);

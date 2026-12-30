@@ -25,10 +25,6 @@ const passwordSchema = z
   })
   .refine((val) => PASSWORD_RULES.REGEX.NUMBER.test(val), {
     message: '숫자를 포함해야 합니다',
-  })
-  .transform((val) => {
-    // Transform을 통해 추가 메타데이터 제공 (실제 값은 변경하지 않음)
-    return val;
   });
 
 // 회원가입 스키마
@@ -126,4 +122,3 @@ export const getDefaultChangePasswordForm = (): ChangePasswordFormData => ({
   newPassword: '',
   confirmNewPassword: '',
 });
-

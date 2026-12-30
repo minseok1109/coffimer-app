@@ -25,7 +25,6 @@ import {
   DripperBottomSheet,
 } from '@/components/create-recipe/DripperBottomSheet';
 import { FilterBottomSheet } from '@/components/create-recipe/FilterBottomSheet';
-import { GrinderBottomSheet } from '@/components/create-recipe/GrinderBottomSheet';
 import { useCreateRecipe } from '@/hooks/useCreateRecipe';
 import { createRecipeStyles } from '@/styles/create-recipe.styles';
 import { DRIPPER_OPTIONS } from '@/utils/selectorUtils';
@@ -51,7 +50,6 @@ export default function CreateRecipeScreen() {
   const insets = useSafeAreaInsets();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const filterBottomSheetRef = useRef<BottomSheetRef>(null);
-  const grinderBottomSheetRef = useRef<BottomSheetRef>(null);
 
   const handleDripperSelect = (value: string) => {
     methods.setValue('dripper', value);
@@ -69,18 +67,10 @@ export default function CreateRecipeScreen() {
     filterBottomSheetRef.current?.expand();
   };
 
-  const handleGrinderSelect = (value: string) => {
-    methods.setValue('grindGrinder', value);
-  };
-
-  const handleGrinderPress = () => {
-    grinderBottomSheetRef.current?.expand();
-  };
-
   const getNextButtonLabel = (): string => {
     if (isSaving) return '저장 중...';
     if (currentStep === 4) return '완료';
-    return '다음 버튼';
+    return '다음';
   };
 
   const renderCurrentStep = () => {
@@ -93,7 +83,6 @@ export default function CreateRecipeScreen() {
             hasAttemptedNext={hasAttemptedNext}
             onDripperPress={handleDripperPress}
             onFilterPress={handleFilterPress}
-            onGrinderPress={handleGrinderPress}
           />
         );
       case 3:
@@ -108,7 +97,9 @@ export default function CreateRecipeScreen() {
   return (
     <BottomSheetModalProvider>
       <FormProvider {...methods}>
-        <View style={[createRecipeStyles.container, { paddingTop: insets.top }]}>
+        <View
+          style={[createRecipeStyles.container, { paddingTop: insets.top }]}
+        >
           <StatusBar style="auto" />
 
           {/* 헤더 */}
@@ -148,7 +139,9 @@ export default function CreateRecipeScreen() {
             <View
               style={[
                 createRecipeStyles.navigationButtons,
-                Platform.OS === 'android' && { paddingBottom: Math.max(insets.bottom, 24) }
+                Platform.OS === 'android' && {
+                  paddingBottom: Math.max(insets.bottom, 24),
+                },
               ]}
             >
               {currentStep > 1 && (
@@ -196,11 +189,6 @@ export default function CreateRecipeScreen() {
         onSelect={handleFilterSelect}
         ref={filterBottomSheetRef}
         selectedValue={methods.watch('filter')}
-      />
-      <GrinderBottomSheet
-        onSelect={handleGrinderSelect}
-        ref={grinderBottomSheetRef}
-        selectedValue={methods.watch('grindGrinder')}
       />
     </BottomSheetModalProvider>
   );

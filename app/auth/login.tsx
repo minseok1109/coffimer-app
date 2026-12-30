@@ -64,7 +64,7 @@ export default function LoginScreen() {
         console.log('🔄 로그인 요청 성공, 상태 업데이트 대기 중...');
         // loading 상태는 useEffect에서 리다이렉트된 후에 해제됨
       }
-    } catch (error) {
+    } catch {
       Alert.alert('오류', '예상치 못한 오류가 발생했습니다.');
       setLoading(false);
     }

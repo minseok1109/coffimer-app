@@ -104,7 +104,7 @@ export default function InfoScreen() {
                             '계정 삭제에 실패했습니다.'
                         );
                       }
-                    } catch (error) {
+                    } catch {
                       Alert.alert('오류', '계정 삭제 중 오류가 발생했습니다.');
                     } finally {
                       setIsDeleting(false);

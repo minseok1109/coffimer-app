@@ -1,9 +1,8 @@
-import { useRoastery } from "@/hooks/useRoasteries";
-import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRoastery } from '@/hooks/useRoasteries';
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Linking,
   Platform,
@@ -12,10 +11,10 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-const APP_BUNDLE_ID = "com.bangbangminseok.coffimerapp";
+const APP_BUNDLE_ID = 'com.bangbangminseok.coffimerapp';
 
 export default function RoasteryDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -70,7 +69,7 @@ export default function RoasteryDetailScreen() {
       const androidAppUrl = `geo:${roastery.latitude},${roastery.longitude}?q=${roastery.latitude},${roastery.longitude}`;
       const webUrl = `https://maps.google.com/?q=${roastery.latitude},${roastery.longitude}`;
 
-      const appUrl = Platform.OS === "ios" ? iosAppUrl : androidAppUrl;
+      const appUrl = Platform.OS === 'ios' ? iosAppUrl : androidAppUrl;
       const canOpen = await Linking.canOpenURL(appUrl);
 
       if (canOpen) {
@@ -196,24 +195,24 @@ export default function RoasteryDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F7F8FA",
+    backgroundColor: '#F7F8FA',
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: "#F7F8FA",
+    backgroundColor: '#F7F8FA',
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -221,8 +220,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#1C1C1E",
+    fontWeight: 'bold',
+    color: '#1C1C1E',
   },
   placeholder: {
     width: 40,
@@ -230,51 +229,51 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyState: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyText: {
     fontSize: 14,
-    color: "#6B7280",
+    color: '#6B7280',
   },
   heroContainer: {
-    position: "relative",
+    position: 'relative',
     height: 256,
   },
   heroImage: {
-    width: "100%",
-    height: "100%",
-    backgroundColor: "#E5E7EB",
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#E5E7EB',
   },
   heroPlaceholder: {
-    width: "100%",
-    height: "100%",
-    backgroundColor: "#E5E7EB",
-    alignItems: "center",
-    justifyContent: "center",
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   heroOverlay: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     height: 120,
-    backgroundColor: "transparent",
+    backgroundColor: 'transparent',
     // Linear gradient effect using multiple views would be better, but for simplicity:
   },
   heroTitle: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 24,
     left: 24,
     fontSize: 28,
-    fontWeight: "bold",
-    color: "#FFFFFF",
-    textShadowColor: "rgba(0, 0, 0, 0.5)",
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    textShadowColor: 'rgba(0, 0, 0, 0.5)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
   },
@@ -287,56 +286,56 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontWeight: "bold",
-    color: "#1C1C1E",
+    fontWeight: 'bold',
+    color: '#1C1C1E',
   },
   description: {
     fontSize: 16,
-    color: "#4B5563",
+    color: '#4B5563',
     lineHeight: 24,
   },
   addressInfo: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: 8,
   },
   addressText: {
     fontSize: 15,
-    color: "#4B5563",
+    color: '#4B5563',
     flex: 1,
     lineHeight: 22,
   },
   mapButtonsContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 8,
     marginTop: 4,
   },
   mapButton: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: '#FFFFFF',
     paddingVertical: 12,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: '#E5E7EB',
   },
   mapButtonText: {
     fontSize: 13,
-    fontWeight: "600",
-    color: "#A56A49",
+    fontWeight: '600',
+    color: '#A56A49',
   },
   onlineShopButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
-    backgroundColor: "#A56A49",
+    backgroundColor: '#A56A49',
     paddingVertical: 14,
     borderRadius: 12,
   },
   onlineShopButtonText: {
     fontSize: 16,
-    fontWeight: "600",
-    color: "#FFFFFF",
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
 });

@@ -68,6 +68,7 @@ class SecureStorage {
       }
     } catch (error) {
       console.error('보안 삭제 실패:', error);
+      throw new Error('보안 삭제에 실패했습니다');
     }
   }
 

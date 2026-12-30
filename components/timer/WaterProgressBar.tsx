@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { RecipeWithSteps } from '@/types/recipe';
 import type { StepInfo } from '@/types/timer';
 import type { WaterInfo } from '../../lib/timer/types';
+import { parseWaterAmount } from '../../lib/timer/water';
 
 interface WaterProgressBarProps {
   currentStepInfo: StepInfo;
@@ -27,18 +28,13 @@ export function WaterProgressBar({
   recipe,
 }: WaterProgressBarProps) {
   const { totalNeeded, remaining } = waterInfo;
-  const currentStepWater =
-    Number.parseInt(
-      (currentStepInfo.step.water ?? 0).toString().replace('ml', '') || '0'
-    ) || 0;
+  const currentStepWater = parseWaterAmount(currentStepInfo.step.water);
 
   const stepWaterAmounts = useMemo(() => {
     if (!recipe?.recipe_steps) return [];
 
     return recipe.recipe_steps.map((step) => {
-      const waterAmount =
-        Number.parseInt((step.water ?? 0).toString().replace(/[^\d]/g, '')) || 0;
-      return waterAmount;
+      return parseWaterAmount(step.water);
     });
   }, [recipe?.recipe_steps]);
 
@@ -63,10 +59,11 @@ export function WaterProgressBar({
             if (index > currentStepInfo.stepNumber - 1) return null;
 
             const startPercentage =
-              index === 0
-                ? 0
-                : (cumulativeWaterAmounts[index - 1] / totalNeeded) * 100;
-            const width = (waterAmount / totalNeeded) * 100;
+              totalNeeded > 0 && index > 0
+                ? (cumulativeWaterAmounts[index - 1] / totalNeeded) * 100
+                : 0;
+            const width =
+              totalNeeded > 0 ? (waterAmount / totalNeeded) * 100 : 0;
 
             return (
               <View

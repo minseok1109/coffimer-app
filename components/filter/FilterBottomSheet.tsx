@@ -1,7 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useState } from 'react';
 import {
-  Animated,
   Dimensions,
   Modal,
   ScrollView,
@@ -39,10 +37,6 @@ export default function FilterBottomSheet({
 
   const hasActiveFilters =
     filterState.dripper.length > 0 || filterState.filter.length > 0;
-
-  const handleReset = () => {
-    onReset();
-  };
 
   return (
     <Modal
@@ -154,7 +148,7 @@ export default function FilterBottomSheet({
           <View style={styles.footer}>
             <TouchableOpacity
               disabled={!hasActiveFilters}
-              onPress={handleReset}
+              onPress={onReset}
               style={[styles.button, styles.resetButton]}
             >
               <Text style={[styles.buttonText, styles.resetButtonText]}>

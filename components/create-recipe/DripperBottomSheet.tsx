@@ -68,10 +68,6 @@ export const DripperBottomSheet = forwardRef<
     }
   }, [inputValue, onSelect]);
 
-  const handleSheetChanges = useCallback((index: number) => {
-    // Bottom sheet 상태 변경 시 필요한 로직
-  }, []);
-
   return (
     <BottomSheet
       backgroundStyle={styles.bottomSheetBackground}
@@ -80,7 +76,6 @@ export const DripperBottomSheet = forwardRef<
       index={-1}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      onChange={handleSheetChanges}
       ref={bottomSheetRef} // 키보드 인터랙션 설정
       snapPoints={snapPoints}
     >

@@ -16,11 +16,15 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'abc123',
           confirmPassword: 'abc123',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe('닉네임은 2자 이상이어야 합니다');
+          expect(result.error.issues[0].message).toBe(
+            '닉네임은 2자 이상이어야 합니다'
+          );
         }
       });
 
@@ -30,11 +34,15 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'abc123',
           confirmPassword: 'abc123',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe('닉네임은 20자 이하여야 합니다');
+          expect(result.error.issues[0].message).toBe(
+            '닉네임은 20자 이하여야 합니다'
+          );
         }
       });
 
@@ -44,6 +52,8 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'abc123',
           confirmPassword: 'abc123',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(true);
@@ -62,6 +72,8 @@ describe('Auth Validation Schemas', () => {
           email: '',
           password: 'abc123',
           confirmPassword: 'abc123',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
@@ -79,19 +91,23 @@ describe('Auth Validation Schemas', () => {
           'test..@example.com',
         ];
 
-        invalidEmails.forEach(email => {
+        invalidEmails.forEach((email) => {
           const result = signUpSchema.safeParse({
             nickname: '테스트',
             email,
             password: 'abc123',
             confirmPassword: 'abc123',
+            referralSource: null,
+            termsAgreed: true,
           });
 
           expect(result.success).toBe(false);
           if (!result.success) {
-            expect(result.error.issues.some(issue => 
-              issue.message === '올바른 이메일 형식을 입력해주세요'
-            )).toBe(true);
+            expect(
+              result.error.issues.some(
+                (issue) => issue.message === '올바른 이메일 형식을 입력해주세요'
+              )
+            ).toBe(true);
           }
         });
       });
@@ -104,12 +120,14 @@ describe('Auth Validation Schemas', () => {
           'test123@test-domain.com',
         ];
 
-        validEmails.forEach(email => {
+        validEmails.forEach((email) => {
           const result = signUpSchema.safeParse({
             nickname: '테스트',
             email,
             password: 'abc123',
             confirmPassword: 'abc123',
+            referralSource: null,
+            termsAgreed: true,
           });
 
           expect(result.success).toBe(true);
@@ -124,11 +142,15 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'ab12',
           confirmPassword: 'ab12',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe('비밀번호는 6자 이상이어야 합니다');
+          expect(result.error.issues[0].message).toBe(
+            '비밀번호는 6자 이상이어야 합니다'
+          );
         }
       });
 
@@ -138,11 +160,15 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: '123456',
           confirmPassword: '123456',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe('영문자를 포함해야 합니다');
+          expect(result.error.issues[0].message).toBe(
+            '영문자를 포함해야 합니다'
+          );
         }
       });
 
@@ -152,6 +178,8 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'abcdef',
           confirmPassword: 'abcdef',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
@@ -161,19 +189,16 @@ describe('Auth Validation Schemas', () => {
       });
 
       it('유효한 비밀번호를 수락한다', () => {
-        const validPasswords = [
-          'abc123',
-          'Password1',
-          'test1234',
-          'MyPass99',
-        ];
+        const validPasswords = ['abc123', 'Password1', 'test1234', 'MyPass99'];
 
-        validPasswords.forEach(password => {
+        validPasswords.forEach((password) => {
           const result = signUpSchema.safeParse({
             nickname: '테스트',
             email: 'test@example.com',
             password,
             confirmPassword: password,
+            referralSource: null,
+            termsAgreed: true,
           });
 
           expect(result.success).toBe(true);
@@ -186,6 +211,8 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'abc123!@#',
           confirmPassword: 'abc123!@#',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(true);
@@ -199,11 +226,15 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'abc123',
           confirmPassword: '',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe('비밀번호 확인을 입력해주세요');
+          expect(result.error.issues[0].message).toBe(
+            '비밀번호 확인을 입력해주세요'
+          );
         }
       });
 
@@ -213,11 +244,15 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'abc123',
           confirmPassword: 'abc124',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe('비밀번호가 일치하지 않습니다');
+          expect(result.error.issues[0].message).toBe(
+            '비밀번호가 일치하지 않습니다'
+          );
         }
       });
 
@@ -227,6 +262,8 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'abc123',
           confirmPassword: 'abc123',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(true);
@@ -240,6 +277,8 @@ describe('Auth Validation Schemas', () => {
           email: 'test@example.com',
           password: 'secure123',
           confirmPassword: 'secure123',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(true);
@@ -249,6 +288,8 @@ describe('Auth Validation Schemas', () => {
             email: 'test@example.com',
             password: 'secure123',
             confirmPassword: 'secure123',
+            referralSource: null,
+            termsAgreed: true,
           });
         }
       });
@@ -259,11 +300,13 @@ describe('Auth Validation Schemas', () => {
           email: 'invalid',
           password: '123',
           confirmPassword: '456',
+          referralSource: null,
+          termsAgreed: true,
         });
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          const messages = result.error.issues.map(issue => issue.message);
+          const messages = result.error.issues.map((issue) => issue.message);
           expect(messages).toContain('닉네임은 2자 이상이어야 합니다');
           expect(messages).toContain('올바른 이메일 형식을 입력해주세요');
           expect(messages).toContain('비밀번호는 6자 이상이어야 합니다');
@@ -327,7 +370,9 @@ describe('Auth Validation Schemas', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('새 비밀번호가 일치하지 않습니다');
+        expect(result.error.issues[0].message).toBe(
+          '새 비밀번호가 일치하지 않습니다'
+        );
       }
     });
 
@@ -340,7 +385,9 @@ describe('Auth Validation Schemas', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('비밀번호는 6자 이상이어야 합니다');
+        expect(result.error.issues[0].message).toBe(
+          '비밀번호는 6자 이상이어야 합니다'
+        );
       }
     });
   });
@@ -361,7 +408,9 @@ describe('Auth Validation Schemas', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('올바른 이메일 형식을 입력해주세요');
+        expect(result.error.issues[0].message).toBe(
+          '올바른 이메일 형식을 입력해주세요'
+        );
       }
     });
   });
@@ -384,7 +433,9 @@ describe('Auth Validation Schemas', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe('비밀번호가 일치하지 않습니다');
+        expect(result.error.issues[0].message).toBe(
+          '비밀번호가 일치하지 않습니다'
+        );
       }
     });
   });

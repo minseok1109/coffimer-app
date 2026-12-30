@@ -5,7 +5,6 @@ import {
   dripperOptions,
   type FilterState,
   filterOptions,
-  getFilterLabel,
 } from '@/constants/filterConstants';
 import FilterChip from './FilterChip';
 

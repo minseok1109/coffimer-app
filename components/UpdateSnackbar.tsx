@@ -20,7 +20,6 @@ interface UpdateSnackbarProps {
   priority: 'low' | 'medium' | 'high' | 'critical';
   dismissible: boolean;
   onUpdateNow: () => Promise<void>;
-  onUpdateLater: () => void;
   onDismiss: () => void;
 }
 
@@ -33,7 +32,6 @@ export const UpdateSnackbar: React.FC<UpdateSnackbarProps> = ({
   priority,
   dismissible,
   onUpdateNow,
-  onUpdateLater,
   onDismiss,
 }) => {
   const insets = useSafeAreaInsets();
